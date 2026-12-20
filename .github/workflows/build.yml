@@ -1,7 +1,10 @@
+
 name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,10 +21,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - name: Build debug APK
+      - name: Build APK
         working-directory: ${{ env.PROJ }}
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace -PVERCODE=${{ github.run_number }} -PREPO=${{ github.repository }}
+      - name: Doi ten APK
+        run: cp "$PROJ/app/build/outputs/apk/debug/app-debug.apk" be-hoc-gioi-lop4.apk
       - uses: actions/upload-artifact@v4
         with:
           name: BeHocGioiLop4-apk
-          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/*.apk
+          path: be-hoc-gioi-lop4.apk
+      - name: Tao ban phat hanh
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Phien ban ${{ github.run_number }}
+          files: be-hoc-gioi-lop4.apk
